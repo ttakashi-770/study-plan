@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F5EFE2">
 <title>研究所考前讀書進度表</title>
+<!-- v106 2026-11-24：待補去重（已重排不重複列出）、收合修復 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
@@ -695,6 +696,12 @@ details.fold>summary{transition:none}
 .recbox .recw .ic{width:18px;height:18px;margin-top:3px;color:#D9532B}
 .recbox .recw a{color:var(--ink);font-weight:600}
 
+
+/* ===== v106：待補去重與收合修復 ===== */
+details.late>summary{position:sticky;top:var(--hh,0px);z-index:4;background:#fff}
+details.late[open]>summary{border-bottom:2px dashed var(--ink)}
+#latefold{margin-top:10px;margin-left:8px;background:var(--paper)}
+#late0{font-size:14.5px;line-height:1.65}
 /* ===== v105：效能與動畫優化層（只覆蓋，不動原本資料與功能） ===== */
 html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hh,0px) + 8px)}
 /* 1. 標題列本身已幾乎不透明，拿掉高成本的模糊濾鏡 */
@@ -899,6 +906,43 @@ function pickDay(){const t=nowKey();if(keys.includes(t))return t;const e=now8();
 const starts=[[2026,10,25],[2026,11,2],[2026,11,9],[2026,11,16],[2026,11,23],[2026,11,30],[2026,12,7],[2026,12,14],[2026,12,21],[2026,12,28],[2027,1,4],[2027,1,11],[2027,1,18]];
 const weekOf=k=>{let w=0;const t=utc(k);starts.forEach((s,i)=>{if(Date.UTC(s[0],s[1]-1,s[2])<=t)w=i});return w};
 const subjOf=t=>{let r='',n=1/0;SUBJ.forEach(s=>{const i=t.indexOf(s);if(i>=0&&i<n){n=i;r=s}});return r};
+const LOK='study-plan-late-open';
+function lateKey(t){
+  const s=t.subj||subjOf((t.title||'')+(t.raw||''))||'-';
+  const text=((t.raw||'')+' '+(t.title||''));
+  let m;
+  if(m=text.match(/題庫\s*([①②③④⑤⑥])/)){const ch=(text.match(/CH\s*(\d+)/i)||[])[1];return s+'|'+(ch?'CH'+ch:'')+'|題庫'+m[1]}
+  if(/綜合測驗/.test(text)){const ch=(text.match(/CH\s*(\d+)/i)||[])[1];return s+'|'+(ch?'CH'+ch:'')+'|綜合測驗'}
+  if(m=text.match(/CH\s*(\d+)\s*-\s*(\d+)/i))return s+'|CH'+m[1]+'-'+m[2];
+  if(m=text.match(/CH\s*(\d+)(?!\s*-)/i)){
+    if(/錯題本/.test(text))return s+'|CH'+m[1]+'|錯題本';
+    if(/題庫/.test(text))return s+'|CH'+m[1]+'|題庫';
+    return s+'|CH'+m[1];
+  }
+  if(m=text.match(/第\s*(\d)\s*輪\s*｜\s*([^（\n]+)/)){
+    const kind=/題庫/.test(text)?'題庫':'複習';
+    return s+'|'+kind+'|輪'+m[1]+'|'+m[2].replace(/\s*[\d.]+h.*$/,'').replace(/（.*/,'').trim();
+  }
+  const kind=/題庫/.test(text)&&!/課程/.test(text)?'題庫':(/複習/.test(text)?'複習':'課');
+  const codes=[];
+  for(const x of text.matchAll(/課程\s*(\d{2}-\d{2})/g))codes.push(x[1]);
+  if(!codes.length){for(const x of text.matchAll(/(?:^|[^0-9])(\d{2}-\d{2})(?!\d)/g))codes.push(x[1])}
+  for(const x of text.matchAll(/[→~\-－–]\s*(\d{2}-\d{2})/g)){if(!codes.includes(x[1]))codes.push(x[1])}
+  if(codes.length)return s+'|'+kind+'|'+[...codes].sort().join('+');
+  if(/考古/.test(text)){
+    const school=(text.match(/(台大|清大|陽明交大|成大|中央|中興|中山|中正|政大|北大|北科|雲科)/)||[])[1]||'';
+    const yr=(text.match(/\b(11[3-6])\b/)||[])[1]||'';
+    return s+'|考古|'+school+yr;
+  }
+  return s+'|'+text.replace(/\d{1,2}:\d{2}\s*[–\-]\s*\d{1,2}:\d{2}\s*/g,'').replace(/（[^）]*）/g,'').replace(/\s+/g,' ').trim();
+}
+function lateCodes(t){
+  const k=lateKey(t),out=[k];
+  const m=k.match(/^([^|]+)\|(課|複習|題庫)\|(.+)$/);
+  if(m&&/^\d{2}-\d{2}(\+\d{2}-\d{2})*$/.test(m[3]))m[3].split('+').forEach(c=>out.push(m[1]+'|'+m[2]+'|'+c));
+  return out;
+}
+
 function gd(t,cs){let n=0;for(let i=0;i<t.length;i++){const c=t[i];if(c==='（')n++;else if(c==='）')n=Math.max(0,n-1);else if(!n&&cs.includes(c))return i}return-1}
 function parse(e){let t=e.slice(1),cat=e[0],note=[],h=[...t.matchAll(/([\d.]+)h/g)],hrs=h.length?+h[h.length-1][1]:0,m;
 if(m=t.match(/^單元複習（(\d)\/(\d)）：/)){note.push('單元複習 第 '+m[1]+' / '+m[2]+' 天');t=t.slice(m[0].length)}
@@ -983,10 +1027,12 @@ return`<button class="${c}" data-d="${dk}" aria-label="${label(dk)}"><small>${'�
 const [y,m]=ymd(k);
 const rem=ts.filter(t=>!ticks[t.id]&&t.cat!=='Z'),remH=rem.reduce((a,t)=>a+t.hrs,0);
 const nextHint=ts.length?`<div class="load next">${rem.length?nxHint(rem[0]):'今天的任務都完成了'}</div>`:'';
-const todayK=pickDay(),tIdx=keys.indexOf(todayK),late=[];
-keys.forEach((kk,ii)=>{if(ii>=tIdx)return;const cl=isClosed(kk);tasksOf(kk).forEach(t=>{if(cl&&!KEEP.includes(t.id))return;if(t.cat!=='Z'&&!ticks[t.id])late.push({...t,k:kk})})});
+const todayK=pickDay(),tIdx=keys.indexOf(todayK),late=[],futC=new Set(),lateSeen=new Set();
+keys.forEach((kk,ii)=>{if(ii<tIdx)return;tasksOf(kk).forEach(t=>{if(t.cat==='Z')return;lateCodes(t).forEach(c=>futC.add(c))})});
+keys.forEach((kk,ii)=>{if(ii>=tIdx)return;const cl=isClosed(kk);tasksOf(kk).forEach(t=>{if(cl&&!KEEP.includes(t.id))return;if(t.cat==='Z'||ticks[t.id])return;const id=lateKey(t);if(lateSeen.has(id)||lateCodes(t).some(c=>futC.has(c)))return;lateSeen.add(id);late.push({...t,k:kk})})});
 const lateH=late.reduce((a,t)=>a+t.hrs,0),opts=keys.filter((kk,ii)=>ii>=tIdx).map(kk=>`<option value="${kk}">${label(kk)}</option>`).join('');
-const backlog=(k===todayK&&late.length)?`<details class="nc imp late" ${late.length<=5?'open':''}><summary><b>待補進度：${late.length} 項・${lateH.toFixed(1)} 小時</b></summary>${late.map(t=>`<div class="li"><div><div class="ttl2">${t.title}</div><div class="note">原定 ${label(t.from||t.k)}${t.hrs?'・'+t.hrs+' 小時':''}</div></div><div class="acts"><button class="btn2" data-mv="${t.id}" data-to="${todayK}">移到今天</button><select data-mvs="${t.id}" aria-label="改到其他日期"><option value="">改到其他日期…</option>${opts}</select></div></div>`).join('')}<button class="btn2 all" id="mvall">全部移到今天</button></details>`:'';
+let lateOpen=late.length<=5;try{const v=ls.get(LOK);if(v==='1')lateOpen=true;if(v==='0')lateOpen=false}catch(_){}
+const backlog=(k===todayK&&late.length)?`<details class="nc imp late"${lateOpen?' open':''}><summary><b>待補進度：${late.length} 項・${lateH.toFixed(1)} 小時</b></summary>${late.map(t=>`<div class="li"><div><div class="ttl2">${t.title}</div><div class="note">原定 ${label(t.from||t.k)}${t.hrs?'・'+t.hrs+' 小時':''}</div></div><div class="acts"><button class="btn2" data-mv="${t.id}" data-to="${todayK}">移到今天</button><select data-mvs="${t.id}" aria-label="改到其他日期"><option value="">改到其他日期…</option>${opts}</select></div></div>`).join('')}<div class="acts"><button class="btn2 all" id="mvall">全部移到今天</button><button class="btn2" type="button" id="latefold">收合</button></div></details>`:(k===todayK&&KEEP.length?`<div class="nc" id="late0">沒做完的課都已重新排進今天之後的課表，不再重複列在待補。</div>`:'');
 const outs=Object.keys(defer).filter(id=>id.split('#')[0]===k&&defer[id]!==k);
 const movedOut=outs.length?`<details class="nc"><summary>已延後 ${outs.length} 項（原定這天）</summary>${outs.map(id=>{const[ok,i]=id.split('#'),e=D.Mr[ok]&&D.Mr[ok][+i];return e?`<div class="li2"><div>${parse(e).title}</div><div class="note">已改到 ${label(defer[id])}</div><button class="btn2" data-rs="${id}">還原到原日期</button></div>`:''}).join('')}</details>`:'';
 const wd=new Date(utc(k)).getUTCDay(),lb=[4.5,6,6,6,6,6,4][wd],lo=st.hrs-lb,lname=wd===0?'週日':wd===6?'週六':'平日';
@@ -1010,6 +1056,7 @@ const P=$('#p-today');bindTm(P);bindRs(P);
 P.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{defer[b.dataset.mv]=b.dataset.to;saveD();vib();renderToday(false)});
 P.querySelectorAll('[data-mvs]').forEach(x=>x.onchange=()=>{if(!x.value)return;defer[x.dataset.mvs]=x.value;saveD();vib();renderToday(false)});
 const ma=$('#mvall');if(ma)ma.onclick=()=>{late.forEach(t=>{defer[t.id]=todayK});saveD();vib();renderToday(false)};
+const lf=$('#latefold');if(lf)lf.onclick=e=>{e.preventDefault();e.stopPropagation();const d=lf.closest('details');if(!d)return;d.open=false;try{ls.set(LOK,'0')}catch(_){};const sm=d.querySelector('summary');if(sm)sm.scrollIntoView({block:'start',behavior:'smooth'})};
 P.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{delete defer[b.dataset.rs];saveD();vib();renderToday(false)});
 $('#p-today').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const o=sel;sel=b.dataset.d;vib();renderToday(true,keys.indexOf(sel)>keys.indexOf(o)?'sl':'sr')});
 $('#pw').onclick=()=>shift(-1);$('#nw').onclick=()=>shift(1);
@@ -1423,7 +1470,9 @@ document.addEventListener('click',e=>{
 const s=e.target.closest('summary');if(!s||rm())return;
 const d=s.parentElement;if(!d||d.tagName!=='DETAILS'||!d.animate)return;
 if(e.target.closest('a,button,select,input,textarea'))return;
+if(d.classList.contains('late'))return;
 e.preventDefault();run(d,s)});
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('late')){try{ls.set(LOK,d.open?'1':'0')}catch(_){}}},true);
 })();
 remapTm();show(tab);rsToastInit();renewPopup();cofInit();
 ;(()=>{const f=()=>{const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};f();addEventListener('resize',f);addEventListener('load',f)})();
