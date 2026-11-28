@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F5EFE2">
 <title>研究所考前讀書進度表</title>
-<!-- v112 2026-11-27：11/26 未回報入待補、今日計畫；v111 考區全選臺北；v110 報名頁加報四校；lulu 新設計 -->
+<!-- v113 2026-11-28：11/27 未回報入待補、落後約 106h、今日計畫；v112 11/26 未回報入待補；v111 考區全選臺北；v110 報名頁加報四校；lulu 新設計 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
@@ -891,8 +891,8 @@ const DKEY='study-plan-116-defer-v1';let defer={};try{defer=JSON.parse(ls.get(DK
 {const cd=dfDec(CKS.get('spdf'));Object.keys(cd).forEach(k=>{if(!(k in defer))defer[k]=cd[k]})}
 const putD=()=>{ls.set(DKEY,JSON.stringify(defer));CKS.set('spdf',dfEnc(defer))};
 const saveD=()=>{putD();try{tickCd()}catch(e){}};
-const CLOSED='11-26',isClosed=k=>+k.slice(0,2)>=10&&k<=CLOSED;
-;const KEEP=['11-26#0','11-26#1','11-26#2','11-26#3','11-25#0','11-25#1','11-25#2','11-25#3','11-25#4','11-24#0','11-24#1','11-24#2','11-24#3','11-03#1','11-03#3','11-03#4','11-12#0','11-12#1','11-12#2','11-12#3','11-12#4','11-12#5','11-12#6','11-13#0','11-13#1','11-14#1','11-14#2','11-14#3','11-15#0','11-15#1','11-15#2','11-15#3','11-15#4','11-15#5','11-16#0','11-16#1','11-16#2','11-16#3','11-16#4','11-16#5','11-17#0','11-17#1','11-18#0','11-18#1','11-18#2','11-19#0','11-19#1','11-19#2','11-20#0','11-20#1','11-20#2','11-20#3','11-20#4','11-20#5','11-21#1','11-21#2','11-21#3','11-21#4','11-22#0','11-22#1','11-22#2','11-22#3','11-22#4','11-23#0','11-23#1','11-23#2','11-23#3','11-23#4','11-23#5'];(function(){let ch=0;const PF='study-plan-keep-la-1126';if(!ls.get(PF)){KEEP.forEach(id=>{delete ticks[id]});ls.set(PF,'1');ch=1}Object.keys(D.Mr).forEach(k=>{if(!isClosed(k))return;D.Mr[k].forEach((e,i)=>{const id=k+'#'+i;if(e[0]!=='Z'&&!ticks[id]&&!KEEP.includes(id)){ticks[id]=true;ch=1}})});Object.keys(defer).forEach(id=>{if(isClosed(id.split('#')[0])){delete defer[id];ch=1}});putT();putD()})();
+const CLOSED='11-27',isClosed=k=>+k.slice(0,2)>=10&&k<=CLOSED;
+;const KEEP=['11-27#0','11-27#1','11-27#2','11-27#3','11-27#4','11-26#0','11-26#1','11-26#2','11-26#3','11-25#0','11-25#1','11-25#2','11-25#3','11-25#4','11-24#0','11-24#1','11-24#2','11-24#3','11-03#1','11-03#3','11-03#4','11-12#0','11-12#1','11-12#2','11-12#3','11-12#4','11-12#5','11-12#6','11-13#0','11-13#1','11-14#1','11-14#2','11-14#3','11-15#0','11-15#1','11-15#2','11-15#3','11-15#4','11-15#5','11-16#0','11-16#1','11-16#2','11-16#3','11-16#4','11-16#5','11-17#0','11-17#1','11-18#0','11-18#1','11-18#2','11-19#0','11-19#1','11-19#2','11-20#0','11-20#1','11-20#2','11-20#3','11-20#4','11-20#5','11-21#1','11-21#2','11-21#3','11-21#4','11-22#0','11-22#1','11-22#2','11-22#3','11-22#4','11-23#0','11-23#1','11-23#2','11-23#3','11-23#4','11-23#5'];(function(){let ch=0;const PF='study-plan-keep-la-1126';if(!ls.get(PF)){KEEP.forEach(id=>{delete ticks[id]});ls.set(PF,'1');ch=1}Object.keys(D.Mr).forEach(k=>{if(!isClosed(k))return;D.Mr[k].forEach((e,i)=>{const id=k+'#'+i;if(e[0]!=='Z'&&!ticks[id]&&!KEEP.includes(id)){ticks[id]=true;ch=1}})});Object.keys(defer).forEach(id=>{if(isClosed(id.split('#')[0])){delete defer[id];ch=1}});putT();putD()})();
 const vib=()=>{try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}};
 /* ===== 計時器 ===== */
 const TMK='study-plan-116-timer-v1',SPK='study-plan-116-spent-v1';
@@ -982,7 +982,7 @@ function tickCd(){let ms=EXAM-Date.now();const past=ms<=0;if(past)ms=0;const ds=
 const real=ts=>ts.filter(t=>t.cat!=='Z'),tk=pickDay(),ti=keys.indexOf(tk),tt=real(tasksOf(tk)),td=tt.filter(t=>ticks[t.id]).length,dn=tt.length?td+'/'+tt.length:'休息';
 let sk=td>0?1:0;for(let i=ti-1;i>=0;i--){const r=real(tasksOf(keys[i]));if(!r.length)continue;if(r.some(t=>ticks[t.id]))sk++;else break}
 $('#cd').innerHTML=`<div><b>${d}</b><span>天後考試</span></div><div><b>${dn}</b><span>今日完成</span></div><div><b>${sk}</b><span>天連續打卡</span></div>`;
-$('#cdnote').innerHTML='<div class="nc" id="stl" style="margin-bottom:6px;font-size:15px">11/27（五）更新：11/26 未回報，4 項約 4.2 小時記未完成（先留在待補），落後約 101.5 小時｜今天 09:30 資結 CH9 題庫③ RB tree／OBST、題庫④ Leftist／Splay／Binomial／Fibonacci heap，線代 06-02、06-03，離散 邏輯與證明，晚上 19:00–21:00 家教（固定）｜距清大 1/26 還有 60 天</div>'+regBanner()}
+$('#cdnote').innerHTML='<div class="nc" id="stl" style="margin-bottom:6px;font-size:15px">11/28（六）更新：11/27 未回報，5 項約 4.5 小時記未完成（先留在待補），落後約 106 小時｜今天 10:00–12:00 家教（固定），13:30 起線代 07-01、07-02、08-01 約 2.5 小時，晚上家教可彈性｜距清大 1/26 還有 59 天</div>'+regBanner()}
 const WSVG='<svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2z" fill="#D9532B" stroke="#D9532B" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="#fff"/></svg>';
 const hsrD=()=>daysTo(2026,11,11);
 const hsrTxt=d=>d===0?'今天到期':'還有 '+d+' 天';
