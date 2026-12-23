@@ -881,6 +881,7 @@ let ticks={};try{ticks=JSON.parse(ls.get(TKEY)||'{}')||{}}catch(e){}
 Object.assign(ticks,tkDec(CKS.get('sptk')));
 const putT=()=>{ls.set(TKEY,JSON.stringify(ticks));CKS.set('sptk',tkEnc(ticks))};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+;(function(){const F='study-plan-116-prefill-1223';if(ls.get(F))return;['12-17#0'].forEach(id=>{ticks[id]=true});putT();ls.set(F,'1')})();
 ;(function(){const F='study-plan-116-prefill-1106';if(ls.get(F))return;['11-06#0','11-06#1','11-06#2','11-06#3'].forEach(id=>{ticks[id]=true});putT();ls.set(F,'1')})();
 ;(function(){const F='study-plan-116-prefill-1102b';if(ls.get(F))return;['11-02#2'].forEach(id=>{ticks[id]=true});putT();ls.set(F,'1')})();
 ;(function(){const F='study-plan-116-prefill-1031';if(ls.get(F))return;['10-31#1','10-31#2'].forEach(id=>{ticks[id]=true});putT();ls.set(F,'1')})();
@@ -984,7 +985,7 @@ function tickCd(){let ms=EXAM-Date.now();const past=ms<=0;if(past)ms=0;const ds=
 const real=ts=>ts.filter(t=>t.cat!=='Z'),tk=pickDay(),ti=keys.indexOf(tk),tt=real(tasksOf(tk)),td=tt.filter(t=>ticks[t.id]).length,dn=tt.length?td+'/'+tt.length:'休息';
 let sk=td>0?1:0;for(let i=ti-1;i>=0;i--){const r=real(tasksOf(keys[i]));if(!r.length)continue;if(r.some(t=>ticks[t.id]))sk++;else break}
 $('#cd').innerHTML=`<div><b>${d}</b><span>天後考試</span></div><div><b>${dn}</b><span>今日完成</span></div><div><b>${sk}</b><span>天連續打卡</span></div>`;
-$('#cdnote').innerHTML='<div class="nc" id="stl" style="margin-bottom:6px;font-size:15px">12/23（三）更新：昨天（12/22）部分完成｜資結 CH9-1b Huffman 重上完 5 個重點，正式小考 1/5，停在錯題補強，尚未完成｜12/22 原排的 8 項 7.9h（CH9 題庫②③、OS-12、OS-17、OS-18、OS 題庫、CH6-1、CH7-1）沒有完成紀錄，留在待補｜目前落後 46.8 小時（約 6 天）｜今天先收尾 Huffman 錯題補強，再接 CH9-2 AVL → CH9-3 B tree／B+ tree → CH9-4 RB tree → CH9-5 Splay → CH9-5b Leftist｜12:00–13:30 北投麗禧湯屋｜距 1/26 清大還有 34 天</div>'+regBanner()}
+$('#cdnote').innerHTML='<div class="nc" id="stl" style="margin-bottom:6px;font-size:15px">12/23（三）09:35 更新：資結 CH9-1b Huffman 錯題補強＋Retest I 80/100 PASS（已打勾，漏 Q3 的 A）｜已開 CH9-2 AVL Tree 重點①，停在 CONCEPT CHECK 01 未作答｜OS（停在 OS-13 13-1）與演算法無新進度｜目前落後 46.5 小時（約 6 天）｜下一步接著做 AVL 重點①～⑤｜12:00–13:30 北投麗禧湯屋｜距 1/26 清大還有 34 天</div>'+regBanner()}
 const WSVG='<svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2z" fill="#D9532B" stroke="#D9532B" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="#fff"/></svg>';
 const hsrD=()=>daysTo(2026,11,11);
 const hsrTxt=d=>d===0?'今天到期':'還有 '+d+' 天';
